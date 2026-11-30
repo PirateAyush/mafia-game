@@ -1,0 +1,135 @@
+/* Mobile-first: everything is sized for a phone held in one hand. */
+
+:root {
+  --bg: #14121f;
+  --card: #1f1c2e;
+  --text: #f2f0fa;
+  --muted: #a7a2bd;
+  --accent: #e94560;
+  --ok: #3ecf8e;
+  --line: #2e2a42;
+  color-scheme: dark;
+}
+
+/* Night is darker, dawn is warmer: the whole room sees the phase change at a glance. */
+body[data-phase="NIGHT"] { --bg: #07060d; --card: #13111d; }
+body[data-phase="DAWN"] { --bg: #2a1d2e; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0 auto;
+  max-width: 560px;
+  min-height: 100dvh;
+  padding: 0 16px calc(24px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  transition: background 0.6s;
+}
+
+h1 { font-size: 1.4rem; margin: 0; }
+h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0 10px;
+  background: var(--bg);
+  transition: background 0.6s;
+}
+.top > div { display: flex; gap: 0.6rem; align-items: baseline; }
+.timer { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.bar { height: 4px; margin-bottom: 16px; overflow: hidden; border-radius: 2px; background: var(--line); }
+#timer-bar { width: 0; height: 100%; background: var(--accent); transition: width 0.25s linear; }
+
+.stack { display: flex; flex-direction: column; gap: 14px; }
+.card { padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.center { text-align: center; }
+.muted { color: var(--muted); }
+.lead { margin: 0; font-size: 1.1rem; }
+.big { margin: 24px 0 8px; font-size: 1.6rem; font-weight: 700; }
+.code { margin: 4px 0 12px; font-size: 2.6rem; font-weight: 800; letter-spacing: 0.2em; }
+
+label { display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.spread { justify-content: space-between; margin-top: 10px; }
+
+input, select, button { font: inherit; color: inherit; }
+input:not([type="checkbox"]), select {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.spread select { width: auto; }
+input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
+#code { margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.15em; }
+
+/* Big tap targets: at least 52px tall, full width. */
+button {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  cursor: pointer;
+}
+button.primary { border-color: var(--accent); background: var(--accent); font-weight: 700; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.link {
+  width: auto;
+  min-height: 0;
+  margin-top: 24px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.players { margin: 0; padding: 0; list-style: none; text-align: left; }
+.players li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.players li:first-child { border-top: 0; }
+.players li.dead .name { color: var(--muted); text-decoration: line-through; }
+.dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.dot.on { background: var(--ok); }
+.name { flex: 1; }
+
+.badge { padding: 2px 9px; border-radius: 999px; background: var(--line); color: var(--muted); font-size: 0.8rem; }
+.badge.mafia { background: #4a1626; color: #ffb3c1; }
+.badge.good { background: #123a2a; color: #9be7c4; }
+
+.picks { display: grid; gap: 10px; }
+.pick { display: flex; align-items: center; gap: 10px; text-align: left; }
+.chosen { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+
+.role-card { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 260px; font-size: 1.05rem; }
+.role-name { font-size: 2rem; font-weight: 800; }
+
+.banner { margin-bottom: 14px; padding: 10px 14px; border-radius: 12px; background: #4a3b12; color: #ffe9a8; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  max-width: 90vw;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #2e2a42;
+  box-shadow: 0 8px 24px #0008;
+  transform: translateX(-50%);
+}
+
+.chat { margin-top: 14px; }
+.chat-log { max-height: 180px; margin-bottom: 10px; overflow-y: auto; }
+.chat-log p { margin: 4px 0; }
+.chat form button { width: auto; }
+
+footer { text-align: center; }

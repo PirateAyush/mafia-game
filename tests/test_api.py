@@ -72,3 +72,18 @@ def test_health_check(client):
     response = client.get("/healthz")
     assert response.status_code == 200
     assert response.json() == {"status": "ok", "rooms": 0}
+
+
+def test_frontend_is_served_and_always_revalidated(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "/static/app.js" in page.text
+    assert page.headers["cache-control"] == "no-cache"
+
+    script = client.get("/static/app.js")
+    assert script.status_code == 200
+    assert "javascript" in script.headers["content-type"]
+    assert script.headers["cache-control"] == "no-cache"
+
+    assert client.get("/static/style.css").status_code == 200
+    assert client.get("/static/nope.js").status_code == 404
