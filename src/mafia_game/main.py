@@ -8,12 +8,13 @@ Run locally with:  uv run uvicorn mafia_game.main:app --reload
 
 import asyncio
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ValidationError
 from redis.asyncio import Redis
 
@@ -73,6 +74,18 @@ def create_app(manager: RoomManager | None = None) -> FastAPI:
 
     app = FastAPI(title="Mafia", lifespan=lifespan)
 
+    @app.middleware("http")
+    async def revalidate_frontend(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        # "no-cache" doesn't mean "don't cache". It means "check with the server
+        # before using your cached copy". Unchanged files cost a tiny 304 reply,
+        # and after a deploy every phone gets the new app straight away.
+        response = await call_next(request)
+        if request.url.path == "/" or request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
     @app.exception_handler(GameError)
     async def game_error(request: Request, exc: GameError) -> JSONResponse:
         status = 404 if exc.code == "ROOM_NOT_FOUND" else 400
@@ -125,9 +138,15 @@ def create_app(manager: RoomManager | None = None) -> FastAPI:
         finally:
             await rooms.disconnect(room, player_id, websocket)
 
+    @app.get("/")
+    async def index() -> FileResponse:
+        return FileResponse(STATIC_DIR / "index.html")
+
     @app.get("/debug")
     async def debug_page() -> FileResponse:
         return FileResponse(STATIC_DIR / "debug.html")
+
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     return app
 

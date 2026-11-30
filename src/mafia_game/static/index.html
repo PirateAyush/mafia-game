@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14121f">
+  <title>Mafia</title>
+  <link rel="icon" href="data:,"> <!-- no icon yet; stops a 404. The next step adds real app icons -->
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body data-phase="HOME">
+  <header class="top">
+    <div>
+      <h1 id="phase">Mafia</h1>
+      <span id="day" class="muted"></span>
+    </div>
+    <span id="timer" class="timer"></span>
+  </header>
+  <div class="bar"><div id="timer-bar"></div></div>
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- app.js rebuilds everything inside <main> from the latest view. -->
+  <main id="screen"></main>
+
+  <!-- The chat lives outside <main>, so a re-render never wipes what you're typing. -->
+  <section id="chat" class="card chat" hidden>
+    <h2>Mafia chat</h2>
+    <div id="chat-log" class="chat-log"></div>
+    <form id="chat-form" class="row">
+      <input id="chat-text" maxlength="200" placeholder="Message your team" autocomplete="off">
+      <button id="chat-send">Send</button>
+    </form>
+  </section>
+
+  <footer><button id="leave" class="link" hidden>Leave room</button></footer>
+</body>
+</html>
